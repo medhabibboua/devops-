@@ -1,0 +1,48 @@
+version: '3.9'
+
+services:
+
+  service-a:
+    image: service-a:1.0
+    ports:
+      - "5001:5000"
+    
+  service-b:
+    image: service-b:1.0
+    ports:
+      - "5002:5000"
+
+  registry:
+    image: registry:2
+    ports:
+      - "5000:5000"
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    restart: unless-stopped
+
+  cadvisor:
+   image: gcr.io/cadvisor/cadvisor:latest
+   container_name: cadvisor
+   ports:
+     - "8080:8080"
+   volumes:
+     - /:/rootfs:ro
+     - /var/run/docker.sock:/var/run/docker.sock:ro
+     - /sys:/sys:ro
+     - /proc:/host/proc:ro
+     - /dev/disk:/dev/disk:ro
+   privileged: true
+
+
+
+  grafana:
+   image: grafana/grafana:latest
+   ports:
+     - "4000:3000"
+   depends_on:
+    - prometheus
